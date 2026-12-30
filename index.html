@@ -1,0 +1,352 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyHaad (สกายหาด) — Live Plane Spotting, Tides & Local Guide</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Thai -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            skybrand: {
+              50: '#F0F9FF',
+              100: '#E0F2FE',
+              400: '#38BDF8',
+              600: '#0284C7',
+              700: '#0369A1',
+            },
+            navy: '#0F172A',
+            sunset: '#F97316',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #E2E8F0;
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Smooth custom scrollbar inside app frame */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot {
+      animation: pulse-dot 2s infinite ease-in-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-sheet {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="flex justify-center min-h-screen text-navy antialiased">
+
+  <!-- Mobile-First App Shell (Max 480px centered on desktop) -->
+  <div id="app" class="relative w-full max-w-[480px] min-h-screen bg-[#F8FAFC] shadow-2xl flex flex-col overflow-x-hidden">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <!-- Back Button (Visible only inside a beach guide) -->
+        <button id="backHomeBtn" onclick="showHome()" class="hidden p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition" aria-label="Back to Home">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <!-- Minimalist Brand Logo (Plane over Wave) -->
+        <div onclick="showHome()" class="flex items-center gap-2 cursor-pointer">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-skybrand-400 to-skybrand-600 flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.6 6.2 3.1-2.5 2.5-2.3-.5-1.1 1.1 3.1 1.7 1.7 3.1 1.1-1.1-.5-2.3 2.5-2.5 3.1 6.2 2.6-1.2c.5-.2.8-.6.7-1.1Z" transform="scale(0.8) translate(3, -1)"/>
+              <path d="M2 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" stroke-width="2"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-navy leading-none">SkyHaad</h1>
+            <p class="text-[10px] font-medium text-slate-500 mt-0.5" data-i18n="tagline">Beach Guide, Tides & Local Spots</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Language Toggle (EN / TH) -->
+      <div class="flex items-center bg-slate-100 rounded-full p-0.5 border border-slate-200">
+        <button id="langEn" onclick="setLanguage('en')" class="px-2.5 py-1 text-[11px] font-bold rounded-full transition bg-white text-skybrand-600 shadow-sm">EN</button>
+        <button id="langTh" onclick="setLanguage('th')" class="px-2.5 py-1 text-[11px] font-bold rounded-full transition text-slate-500">TH</button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 pb-24">
+
+      <!-- ===================================== -->
+      <!-- VIEW 1: HOME SCREEN / BEACH SELECTOR  -->
+      <!-- ===================================== -->
+      <section id="homeView" class="px-4 pt-4 space-y-5 fade-in">
+
+        <!-- Live Stats Social Proof Bar -->
+        <div class="bg-navy text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
+            <p class="text-xs font-medium text-slate-100">
+              <span class="font-bold text-white" id="activeCount">142</span>
+              <span data-i18n="activeToday">travelers active today</span>
+              <span class="mx-1.5 text-slate-500">•</span>
+              <span class="font-bold text-skybrand-400">4,820</span>
+              <span data-i18n="visitsMonth">visits this month</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Hero Greeting -->
+        <div class="space-y-1 pt-1">
+          <h2 class="text-2xl font-extrabold text-navy tracking-tight" data-i18n="homeTitle">Choose Your Beach</h2>
+          <p class="text-sm text-slate-500" data-i18n="homeSubtitle">Tides, fair prices & local picks</p>
+        </div>
+
+        <!-- Beach Selector Grid -->
+        <div class="space-y-3">
+          <!-- ACTIVE: Mai Khao Beach -->
+          <div onclick="openMaiKhao()" class="group relative bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer">
+            <div class="relative h-44 w-full overflow-hidden">
+              <img
+                src="https://placehold.co/640x360/0284C7/FFFFFF?text=Mai+Khao+Beach+%E2%80%A2+Runway+09"
+                onerror="this.src='https://placehold.co/640x360/0284C7/FFFFFF?text=Mai+Khao+Beach'"
+                alt="Mai Khao Beach"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/25 to-transparent"></div>
+
+              <!-- Live Status Pill -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-full shadow">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+                <span class="text-[11px] font-bold text-navy" data-i18n="badgeLive">LIVE GUIDE</span>
+              </div>
+
+              <!-- Featured Highlight -->
+              <div class="absolute top-3 right-3 bg-sunset text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
+                ✈ <span data-i18n="planeActiveShort">Landing Now</span>
+              </div>
+
+              <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
+                <div>
+                  <h3 class="text-xl font-extrabold leading-tight" data-i18n="maiKhaoName">Mai Khao Beach</h3>
+                  <p class="text-xs text-sky-100 mt-0.5" data-i18n="maiKhaoDesc">Plane spotting, quiet shores & local food</p>
+                </div>
+                <span class="bg-white/20 backdrop-blur border border-white/30 rounded-full p-2 group-hover:bg-sunset group-hover:border-sunset transition">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Beaches: Coming Soon -->
+          <div class="grid grid-cols-1 gap-2.5 pt-1">
+            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center text-lg">🌊</div>
+                <div>
+                  <h4 class="font-bold text-sm text-navy" data-i18n="naiYangName">Nai Yang Beach</h4>
+                  <p class="text-xs text-slate-400" data-i18n="naiYangDesc">National park & calm bay</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-orange-50 text-sunset flex items-center justify-center text-lg">🌅</div>
+                <div>
+                  <h4 class="font-bold text-sm text-navy" data-i18n="kamalaName">Kamala Beach</h4>
+                  <p class="text-xs text-slate-400" data-i18n="kamalaDesc">Relaxed sunsets & cafés</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
+            </div>
+
+            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-lg">🏝️</div>
+                <div>
+                  <h4 class="font-bold text-sm text-navy" data-i18n="patongName">Patong Beach</h4>
+                  <p class="text-xs text-slate-400" data-i18n="patongDesc">Markets, nightlife & activities</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Partner / Advertiser Subtle Callout -->
+        <div class="bg-skybrand-50 border border-skybrand-100 rounded-2xl p-4 flex items-start gap-3">
+          <div class="text-lg">📣</div>
+          <div>
+            <h4 class="text-xs font-bold text-navy" data-i18n="promoTitle">Local Business Owner?</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed" data-i18n="promoText">
+              Reach 4,800+ monthly travelers visiting Mai Khao Beach. Tap Feedback below to feature your shop on SkyHaad.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- VIEW 2: MAI KHAO LOCAL GUIDE          -->
+      <!-- ===================================== -->
+      <section id="maiKhaoView" class="hidden px-4 pt-4 space-y-5 fade-in">
+
+        <!-- Beach Header Title -->
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-skybrand-600" data-i18n="beachGuideLabel">Local Beach Guide</span>
+            <h2 class="text-xl font-extrabold text-navy" data-i18n="maiKhaoName">Mai Khao Beach</h2>
+          </div>
+          <div class="text-right">
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+              30°C • <span data-i18n="sunny">Sunny</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Live Plane Spotting & Tide Widget -->
+        <div class="bg-gradient-to-br from-navy to-slate-800 text-white rounded-3xl p-4 shadow-md space-y-4">
+          <!-- Runway & Wind Status -->
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-skybrand-400">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                <span data-i18n="planeRadarTitle">Plane Spotting Radar</span>
+              </div>
+              <h3 class="text-base font-bold leading-snug" data-i18n="runwayStatus">
+                Active: Landing over Mai Khao Beach (Runway 09)
+              </h3>
+              <p class="text-xs text-slate-300" data-i18n="peakWindow">Next peak window: 11:30 – 13:45 • Wind: W 11 kt</p>
+            </div>
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-skybrand-600/30 border border-skybrand-400/40 flex items-center justify-center text-xl">
+              ✈️
+            </div>
+          </div>
+
+          <div class="h-px bg-white/10"></div>
+
+          <!-- Today's Tide Status -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-sky-200 flex items-center gap-1.5">🌊 <span data-i18n="tideTitle">Today's Tide Status</span></span>
+              <span class="text-[11px] text-emerald-300 font-medium" data-i18n="tideCurrent">Rising Tide</span>
+            </div>
+            <!-- Simple Visual Tide Bar -->
+            <div class="relative w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
+              <div class="h-full w-[62%] bg-gradient-to-r from-skybrand-400 to-cyan-300 rounded-full"></div>
+            </div>
+            <div class="flex justify-between text-[11px] text-slate-300">
+              <span><strong class="text-white" data-i18n="lowTide">Low:</strong> 06:40 & 19:15</span>
+              <span><strong class="text-white" data-i18n="highTide">High:</strong> 12:55 (2.6m)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Navigation Tabs -->
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+          <button onclick="switchGuideTab('gems')" id="tabBtn-gems" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-skybrand-600 text-white shadow-sm transition" data-i18n="tabGems">
+            Hidden Gems & Food
+          </button>
+          <button onclick="switchGuideTab('prices')" id="tabBtn-prices" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition" data-i18n="tabPrices">
+            Fair Price Checker
+          </button>
+          <button onclick="switchGuideTab('help')" id="tabBtn-help" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition" data-i18n="tabHelp">
+            Quick Help
+          </button>
+        </div>
+
+        <!-- TAB 1: HIDDEN GEMS & FOOD -->
+        <div id="tabContent-gems" class="space-y-3 fade-in">
+          <!-- Card 1: Featured Street Food -->
+          <div class="bg-white rounded-2xl p-3.5 border border-orange-200/80 shadow-sm space-y-3">
+            <div class="flex gap-3">
+              <img src="https://placehold.co/160x160/F97316/FFFFFF?text=Seafood" onerror="this.src='https://placehold.co/160x160/F97316/FFFFFF?text=Food'" alt="Local Seafood" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 bg-orange-50 text-sunset border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    ★ <span data-i18n="featured">Featured</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-medium">👁 320 <span data-i18n="views">views</span></span>
+                </div>
+                <h4 class="font-bold text-sm text-navy mt-1 truncate">Rim Had Seafood Kitchen</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2" data-i18n="gem1Desc">Fresh local crab, spicy tom yum & sunset beach seating.</p>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-[11px] font-semibold text-emerald-600">฿120–350</span>
+                  <button onclick="openConcierge('Rim Had Seafood Kitchen', 100)" class="text-[11px] font-bold text-skybrand-600 bg-skybrand-50 hover:bg-skybrand-100 px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                    <span data-i18n="needLift">Need a lift here?</span> →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Featured Massage -->
+          <div class="bg-white rounded-2xl p-3.5 border border-orange-200/80 shadow-sm space-y-3">
+            <div class="flex gap-3">
+              <img src="https://placehold.co/160x160/0284C7/FFFFFF?text=Massage" onerror="this.src='https://placehold.co/160x160/0284C7/FFFFFF?text=Spa'" alt="Thai Massage" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 bg-orange-50 text-sunset border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    ★ <span data-i18n="featured">Featured</span>
+                  </span>
+                  <span class="text-[10px] text-slate-400 font-medium">👁 214 <span data-i18n="views">views</span></span>
+                </div>
+                <h4 class="font-bold text-sm text-navy mt-1 truncate">Sabaidee Beach Massage</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2" data-i18n="gem2Desc">Clean AC rooms, Thai & oil massage right near the boardwalk.</p>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-[11px] font-semibold text-emerald-600">฿300 / hr</span>
+                  <button onclick="openConcierge('Sabaidee Beach Massage', 80)" class="text-[11px] font-bold text-skybrand-600 bg-skybrand-50 hover:bg-skybrand-100 px-3 py-1.5 rounded-full transition flex items-center gap-1">
+                    <span data-i18n="needLift">Need a lift here?</span> →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Night Market -->
+          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+            <div class="flex gap-3">
+              <img src="https://placehold.co/160x160/0F172A/FFFFFF?text=Market" onerror="this.src='https://placehold.co/160x160/0F172A/FFFFFF?text=Market'" alt="Night Market" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-skybrand-600 bg-skybrand-50 px-2 py-0.5 rounded-full" data-i18n="nightMarketTag">Tue / Fri / Sun</span>
+                  <span class="text-[10px] text-slate-400">👁 189 <span data-i18n="views">views</span></span>
+                </div>
+                <h4 class="font-bold text-sm text-navy mt-1 truncate">Mai Khao Vi
