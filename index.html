@@ -1,352 +1,470 @@
-```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkyHaad (สกายหาด) — Live Plane Spotting, Tides & Local Guide</title>
-  <!-- Tailwind CSS -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SkyHaad - Local Beach Guide</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans Thai -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            skybrand: {
-              50: '#F0F9FF',
-              100: '#E0F2FE',
-              400: '#38BDF8',
-              600: '#0284C7',
-              700: '#0369A1',
-            },
-            navy: '#0F172A',
-            sunset: '#F97316',
-          },
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans Thai', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body {
-      background-color: #E2E8F0;
-      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Smooth custom scrollbar inside app frame */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.25); }
-    }
-    .live-dot {
-      animation: pulse-dot 2s infinite ease-in-out;
-    }
-    @keyframes slideUp {
-      from { transform: translateY(100%); opacity: 0.6; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-    .modal-sheet {
-      animation: slideUp 0.25s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .fade-in {
-      animation: fadeIn 0.22s ease-out forwards;
-    }
+    body { font-family: 'Plus Jakarta Sans', 'Noto Sans Thai', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="flex justify-center min-h-screen text-navy antialiased">
+<body class="bg-slate-100 text-slate-800">
+  <div id="app" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-xl relative pb-24">
 
-  <!-- Mobile-First App Shell (Max 480px centered on desktop) -->
-  <div id="app" class="relative w-full max-w-[480px] min-h-screen bg-[#F8FAFC] shadow-2xl flex flex-col overflow-x-hidden">
-
-    <!-- Top Sticky Header -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 py-3 flex items-center justify-between">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <!-- Back Button (Visible only inside a beach guide) -->
-        <button id="backHomeBtn" onclick="showHome()" class="hidden p-2 -ml-2 rounded-full hover:bg-slate-100 text-slate-700 transition" aria-label="Back to Home">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <!-- Minimalist Brand Logo (Plane over Wave) -->
-        <div onclick="showHome()" class="flex items-center gap-2 cursor-pointer">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-skybrand-400 to-skybrand-600 flex items-center justify-center shadow-sm">
-            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.7l-1.2 2.6 6.2 3.1-2.5 2.5-2.3-.5-1.1 1.1 3.1 1.7 1.7 3.1 1.1-1.1-.5-2.3 2.5-2.5 3.1 6.2 2.6-1.2c.5-.2.8-.6.7-1.1Z" transform="scale(0.8) translate(3, -1)"/>
-              <path d="M2 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" stroke-width="2"/>
-            </svg>
-          </div>
-          <div>
-            <h1 class="text-base font-extrabold tracking-tight text-navy leading-none">SkyHaad</h1>
-            <p class="text-[10px] font-medium text-slate-500 mt-0.5" data-i18n="tagline">Beach Guide, Tides & Local Spots</p>
-          </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-md">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg leading-tight text-slate-900">SkyHaad</h1>
+          <p id="appTagline" class="text-[11px] text-slate-500 leading-tight">คู่มือชายหาด น้ำขึ้น-ลง และพิกัดคนพื้นที่</p>
         </div>
       </div>
-
-      <!-- Language Toggle (EN / TH) -->
-      <div class="flex items-center bg-slate-100 rounded-full p-0.5 border border-slate-200">
-        <button id="langEn" onclick="setLanguage('en')" class="px-2.5 py-1 text-[11px] font-bold rounded-full transition bg-white text-skybrand-600 shadow-sm">EN</button>
-        <button id="langTh" onclick="setLanguage('th')" class="px-2.5 py-1 text-[11px] font-bold rounded-full transition text-slate-500">TH</button>
+      <div class="flex items-center bg-slate-100 rounded-full p-1 text-xs font-bold">
+        <button id="btnEN" onclick="setLang('en')" class="px-2.5 py-1 rounded-full transition">EN</button>
+        <button id="btnTH" onclick="setLang('th')" class="px-2.5 py-1 rounded-full bg-white text-sky-600 shadow-sm transition">TH</button>
       </div>
     </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-1 pb-24">
+    <!-- Live Stats Bar -->
+    <div class="px-4 pt-3">
+      <div class="bg-slate-900 text-white rounded-full px-4 py-2 flex items-center justify-center gap-2 text-xs font-medium shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="liveStatsText">142 คนใช้งานวันนี้ • 4,820 เข้าชมเดือนนี้</span>
+      </div>
+    </div>
 
-      <!-- ===================================== -->
-      <!-- VIEW 1: HOME SCREEN / BEACH SELECTOR  -->
-      <!-- ===================================== -->
-      <section id="homeView" class="px-4 pt-4 space-y-5 fade-in">
+    <!-- HOME VIEW: Beach Selection -->
+    <main id="homeView" class="px-4 pt-5 space-y-4">
+      <div>
+        <h2 id="homeTitle" class="text-2xl font-extrabold text-slate-900">เลือกหาดที่ต้องการเที่ยว</h2>
+        <p id="homeSubtitle" class="text-sm text-slate-500 mt-1">น้ำขึ้น-น้ำลง ราคากลาง และร้านเด็ดคนพื้นที่</p>
+      </div>
 
-        <!-- Live Stats Social Proof Bar -->
-        <div class="bg-navy text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
-          <div class="flex items-center gap-2.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 live-dot"></span>
-            <p class="text-xs font-medium text-slate-100">
-              <span class="font-bold text-white" id="activeCount">142</span>
-              <span data-i18n="activeToday">travelers active today</span>
-              <span class="mx-1.5 text-slate-500">•</span>
-              <span class="font-bold text-skybrand-400">4,820</span>
-              <span data-i18n="visitsMonth">visits this month</span>
-            </p>
-          </div>
+      <!-- Mai Khao Beach Card (Active) -->
+      <div onclick="openBeach('maikhao')" class="cursor-pointer rounded-3xl bg-gradient-to-br from-sky-500 via-sky-600 to-blue-800 p-5 text-white shadow-lg relative overflow-hidden active:scale-[0.99] transition">
+        <div class="flex items-center justify-between mb-6">
+          <span class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur px-3 py-1 rounded-full text-xs font-semibold">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-300"></span>
+            <span data-th="เปิดใช้งานแล้ว" data-en="Live Now">เปิดใช้งานแล้ว</span>
+          </span>
+          <span class="bg-amber-500 text-white px-3 py-1 rounded-full text-xs font-bold shadow">✈ <span data-th="เครื่องลงฝั่งหาด" data-en="Landing Overhead">เครื่องลงฝั่งหาด</span></span>
         </div>
-
-        <!-- Hero Greeting -->
-        <div class="space-y-1 pt-1">
-          <h2 class="text-2xl font-extrabold text-navy tracking-tight" data-i18n="homeTitle">Choose Your Beach</h2>
-          <p class="text-sm text-slate-500" data-i18n="homeSubtitle">Tides, fair prices & local picks</p>
-        </div>
-
-        <!-- Beach Selector Grid -->
-        <div class="space-y-3">
-          <!-- ACTIVE: Mai Khao Beach -->
-          <div onclick="openMaiKhao()" class="group relative bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-md transition cursor-pointer">
-            <div class="relative h-44 w-full overflow-hidden">
-              <img
-                src="https://placehold.co/640x360/0284C7/FFFFFF?text=Mai+Khao+Beach+%E2%80%A2+Runway+09"
-                onerror="this.src='https://placehold.co/640x360/0284C7/FFFFFF?text=Mai+Khao+Beach'"
-                alt="Mai Khao Beach"
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-navy/85 via-navy/25 to-transparent"></div>
-
-              <!-- Live Status Pill -->
-              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-white/95 backdrop-blur px-2.5 py-1 rounded-full shadow">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
-                <span class="text-[11px] font-bold text-navy" data-i18n="badgeLive">LIVE GUIDE</span>
-              </div>
-
-              <!-- Featured Highlight -->
-              <div class="absolute top-3 right-3 bg-sunset text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow">
-                ✈ <span data-i18n="planeActiveShort">Landing Now</span>
-              </div>
-
-              <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between text-white">
-                <div>
-                  <h3 class="text-xl font-extrabold leading-tight" data-i18n="maiKhaoName">Mai Khao Beach</h3>
-                  <p class="text-xs text-sky-100 mt-0.5" data-i18n="maiKhaoDesc">Plane spotting, quiet shores & local food</p>
-                </div>
-                <span class="bg-white/20 backdrop-blur border border-white/30 rounded-full p-2 group-hover:bg-sunset group-hover:border-sunset transition">
-                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Other Beaches: Coming Soon -->
-          <div class="grid grid-cols-1 gap-2.5 pt-1">
-            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-skybrand-50 text-skybrand-600 flex items-center justify-center text-lg">🌊</div>
-                <div>
-                  <h4 class="font-bold text-sm text-navy" data-i18n="naiYangName">Nai Yang Beach</h4>
-                  <p class="text-xs text-slate-400" data-i18n="naiYangDesc">National park & calm bay</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
-            </div>
-
-            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-orange-50 text-sunset flex items-center justify-center text-lg">🌅</div>
-                <div>
-                  <h4 class="font-bold text-sm text-navy" data-i18n="kamalaName">Kamala Beach</h4>
-                  <p class="text-xs text-slate-400" data-i18n="kamalaDesc">Relaxed sunsets & cafés</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
-            </div>
-
-            <div class="bg-white/80 rounded-2xl p-3.5 border border-slate-200/70 flex items-center justify-between opacity-80">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-500 flex items-center justify-center text-lg">🏝️</div>
-                <div>
-                  <h4 class="font-bold text-sm text-navy" data-i18n="patongName">Patong Beach</h4>
-                  <p class="text-xs text-slate-400" data-i18n="patongDesc">Markets, nightlife & activities</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-slate-100 text-slate-500" data-i18n="comingSoon">Coming Soon</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Partner / Advertiser Subtle Callout -->
-        <div class="bg-skybrand-50 border border-skybrand-100 rounded-2xl p-4 flex items-start gap-3">
-          <div class="text-lg">📣</div>
+        <div class="flex items-end justify-between">
           <div>
-            <h4 class="text-xs font-bold text-navy" data-i18n="promoTitle">Local Business Owner?</h4>
-            <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed" data-i18n="promoText">
-              Reach 4,800+ monthly travelers visiting Mai Khao Beach. Tap Feedback below to feature your shop on SkyHaad.
-            </p>
+            <p class="text-xs text-sky-100 font-medium">Mai Khao Beach • Runway 09</p>
+            <h3 class="text-2xl font-extrabold mt-0.5" data-th="หาดไม้ขาว" data-en="Mai Khao Beach">หาดไม้ขาว</h3>
+            <p class="text-xs text-sky-100 mt-1" data-th="จุดชมเครื่องบิน หาดสงบ และของอร่อยท้องถิ่น" data-en="Plane spotting, quiet sands & local eats">จุดชมเครื่องบิน หาดสงบ และของอร่อยท้องถิ่น</p>
+          </div>
+          <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coming Soon Beaches -->
+      <div class="space-y-3 pt-1">
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center justify-between opacity-75">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center text-xl">🌊</div>
+            <div>
+              <h4 class="font-bold text-slate-800" data-th="หาดในยาง" data-en="Nai Yang Beach">หาดในยาง</h4>
+              <p class="text-xs text-slate-500" data-th="อุทยานแห่งชาติและอ่าวเงียบสงบ" data-en="National park & calm bay">อุทยานแห่งชาติและอ่าวเงียบสงบ</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold bg-slate-100 text-slate-500 px-3 py-1 rounded-full" data-th="เร็วๆ นี้" data-en="Soon">เร็วๆ นี้</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center justify-between opacity-75">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center text-xl">🌅</div>
+            <div>
+              <h4 class="font-bold text-slate-800" data-th="หาดกมลา" data-en="Kamala Beach">หาดกมลา</h4>
+              <p class="text-xs text-slate-500" data-th="พระอาทิตย์ตกและคาเฟ่ชิลๆ" data-en="Sunsets & chill cafes">พระอาทิตย์ตกและคาเฟ่ชิลๆ</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold bg-slate-100 text-slate-500 px-3 py-1 rounded-full" data-th="เร็วๆ นี้" data-en="Soon">เร็วๆ นี้</span>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-100 flex items-center justify-between opacity-75">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center text-xl">🌴</div>
+            <div>
+              <h4 class="font-bold text-slate-800" data-th="หาดป่าตอง" data-en="Patong Beach">หาดป่าตอง</h4>
+              <p class="text-xs text-slate-500" data-th="ตลาดกลางคืนและกิจกรรมทางทะเล" data-en="Night markets & beach activities">ตลาดกลางคืนและกิจกรรมทางทะเล</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold bg-slate-100 text-slate-500 px-3 py-1 rounded-full" data-th="เร็วๆ นี้" data-en="Soon">เร็วๆ นี้</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- MAI KHAO GUIDE VIEW -->
+    <main id="beachView" class="hidden px-4 pt-4 space-y-5">
+      <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-bold text-sky-600">
+        ← <span data-th="กลับไปเลือกหาด" data-en="Back to Beaches">กลับไปเลือกหาด</span>
+      </button>
+
+      <!-- Plane Spotting & Tide -->
+      <section class="rounded-3xl bg-gradient-to-br from-sky-600 to-blue-800 text-white p-5 shadow-lg space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs text-sky-200 font-medium">MAI KHAO BEACH • HKT RUNWAY 09</p>
+            <h2 class="text-xl font-extrabold" data-th="จุดชมเครื่องบิน & น้ำขึ้น-ลง" data-en="Plane Spotting & Tides">จุดชมเครื่องบิน & น้ำขึ้น-ลง</h2>
+          </div>
+          <span class="bg-amber-400 text-slate-900 text-xs font-bold px-2.5 py-1 rounded-full">LIVE</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="bg-white/15 rounded-2xl p-3">
+            <p class="text-[11px] text-sky-100" data-th="ทิศทางลม / เครื่องบิน" data-en="Wind / Runway">ทิศทางลม / เครื่องบิน</p>
+            <p class="font-bold text-sm mt-0.5" data-th="ลงฝั่งหาดไม้ขาว ✓" data-en="Landing on Beach ✓">ลงฝั่งหาดไม้ขาว ✓</p>
+          </div>
+          <div class="bg-white/15 rounded-2xl p-3">
+            <p class="text-[11px] text-sky-100" data-th="ตารางน้ำขึ้น-น้ำลง" data-en="Tide Status">ตารางน้ำขึ้น-น้ำลง</p>
+            <p class="font-bold text-sm mt-0.5" data-th="น้ำลง 14:30 น. (สวยมาก)" data-en="Low 14:30 (Best walk)">น้ำลง 14:30 น. (สวยมาก)</p>
           </div>
         </div>
       </section>
 
-      <!-- ===================================== -->
-      <!-- VIEW 2: MAI KHAO LOCAL GUIDE          -->
-      <!-- ===================================== -->
-      <section id="maiKhaoView" class="hidden px-4 pt-4 space-y-5 fade-in">
-
-        <!-- Beach Header Title -->
+      <!-- Hidden Gems & Featured Shops -->
+      <section class="space-y-3">
         <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold text-slate-900" data-th="ร้านเด็ด & พิกัดแนะนำ" data-en="Hidden Gems & Local Picks">ร้านเด็ด & พิกัดแนะนำ</h3>
+          <span class="text-xs text-sky-600 font-semibold" data-th="อัปเดตสด" data-en="Live">อัปเดตสด</span>
+        </div>
+        <div id="shopsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Fair Price Checker -->
+      <section class="bg-white rounded-3xl p-4 border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-base font-extrabold text-slate-900" data-th="เช็กราคากลางในพื้นที่ (Fair Price)" data-en="Fair Price Checker">เช็กราคากลางในพื้นที่ (Fair Price)</h3>
+        <div id="pricesList" class="divide-y divide-slate-100 text-sm"></div>
+        <button onclick="openRideModal('หาดไม้ขาว (จุดชมเครื่องบิน)')" class="w-full py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition">
+          🛵 <span data-th="ให้คนพื้นที่ช่วยพาไป (Need a lift here?)" data-en="Need a lift here?">ให้คนพื้นที่ช่วยพาไป (Need a lift here?)</span>
+        </button>
+      </section>
+
+      <!-- Quick Help -->
+      <section class="bg-rose-50 border border-rose-100 rounded-3xl p-4 space-y-2">
+        <h3 class="font-extrabold text-rose-800 text-sm" data-th="เบอร์ฉุกเฉิน (Quick Help)" data-en="Emergency Contacts">เบอร์ฉุกเฉิน (Quick Help)</h3>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+          <a href="tel:1155" class="bg-white text-rose-700 border border-rose-200 rounded-xl py-2.5 text-center">📞 ตำรวจท่องเที่ยว 1155</a>
+          <a href="tel:1669" class="bg-white text-rose-700 border border-rose-200 rounded-xl py-2.5 text-center">🚑 เจ็บป่วยฉุกเฉิน 1669</a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation (3 Even Columns) -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-slate-200 grid grid-cols-3 text-center py-2 z-30">
+      <button onclick="goHome()" class="flex flex-col items-center gap-0.5 text-sky-600">
+        <span class="text-lg">🏠</span>
+        <span class="text-[11px] font-bold" data-th="เลือกหาด" data-en="Beaches">เลือกหาด</span>
+      </button>
+      <button onclick="openModal('feedbackModal')" class="flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-lg">💬</span>
+        <span class="text-[11px] font-semibold" data-th="ติชม/แจ้ง" data-en="Feedback">ติชม/แจ้ง</span>
+      </button>
+      <button onclick="openModal('supportModal')" class="flex flex-col items-center gap-0.5 text-slate-500">
+        <span class="text-lg">❤️</span>
+        <span class="text-[11px] font-semibold" data-th="สนับสนุนแอป" data-en="Support">สนับสนุนแอป</span>
+      </button>
+    </nav>
+
+    <!-- Floating Live Chat Button -->
+    <button onclick="openModal('chatModal')" class="fixed bottom-20 right-4 w-14 h-14 rounded-full bg-sky-600 text-white shadow-xl flex items-center justify-center text-2xl z-40 hover:bg-sky-700 transition">
+      💭
+    </button>
+
+    <!-- Ride / Local Concierge Modal -->
+    <div id="rideModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg text-slate-900">Local Ride Support</h3>
+          <button onclick="closeModal('rideModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+        </div>
+
+        <div id="rideFormStep" class="space-y-3">
           <div>
-            <span class="text-[10px] font-bold uppercase tracking-wider text-skybrand-600" data-i18n="beachGuideLabel">Local Beach Guide</span>
-            <h2 class="text-xl font-extrabold text-navy" data-i18n="maiKhaoName">Mai Khao Beach</h2>
+            <label class="text-xs font-bold text-slate-600">จุดรับ (Pickup)</label>
+            <input id="ridePickup" type="text" placeholder="เช่น หน้าโรงแรม / สนามบิน" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-sky-500" />
           </div>
-          <div class="text-right">
-            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
-              30°C • <span data-i18n="sunny">Sunny</span>
-            </span>
+          <div>
+            <label class="text-xs font-bold text-slate-600">จุดส่ง (Drop-off)</label>
+            <input id="rideDropoff" type="text" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-sky-500" />
           </div>
+          <div class="flex items-center justify-between bg-sky-50 border border-sky-100 rounded-xl px-3 py-2.5 text-sm">
+            <span class="text-slate-600">ราคากลางโดยประมาณ</span>
+            <span id="rideFareEstimate" class="font-extrabold text-sky-700">150 บาท</span>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">วิธีจ่ายเงิน (จ่ายตรงกับคนขับ)</label>
+            <select id="ridePayment" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+              <option value="เงินสด">เงินสด (Cash)</option>
+              <option value="PromptPay QR">Thai QR (PromptPay)</option>
+            </select>
+          </div>
+          <button onclick="requestRide()" class="w-full py-3 rounded-2xl bg-sky-600 text-white font-bold shadow">ยืนยันเรียกสามล้อในพื้นที่</button>
         </div>
 
-        <!-- Live Plane Spotting & Tide Widget -->
-        <div class="bg-gradient-to-br from-navy to-slate-800 text-white rounded-3xl p-4 shadow-md space-y-4">
-          <!-- Runway & Wind Status -->
-          <div class="flex items-start justify-between gap-2">
-            <div class="space-y-1">
-              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-skybrand-400">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-                <span data-i18n="planeRadarTitle">Plane Spotting Radar</span>
-              </div>
-              <h3 class="text-base font-bold leading-snug" data-i18n="runwayStatus">
-                Active: Landing over Mai Khao Beach (Runway 09)
-              </h3>
-              <p class="text-xs text-slate-300" data-i18n="peakWindow">Next peak window: 11:30 – 13:45 • Wind: W 11 kt</p>
+        <!-- Ride Status & Rating -->
+        <div id="rideStatusStep" class="hidden space-y-4 text-center py-2">
+          <div id="driverCard" class="bg-slate-50 rounded-2xl p-4 border border-slate-100 flex items-center gap-3 text-left">
+            <div class="w-12 h-12 rounded-full bg-sky-200 flex items-center justify-center text-2xl">🧑‍✈️</div>
+            <div class="flex-1">
+              <p id="assignedDriverName" class="font-extrabold text-slate-900">กำลังหาคนขับ...</p>
+              <p id="assignedDriverRating" class="text-xs text-amber-500 font-bold">กรุณารอสักครู่</p>
             </div>
-            <div class="w-11 h-11 shrink-0 rounded-2xl bg-skybrand-600/30 border border-skybrand-400/40 flex items-center justify-center text-xl">
-              ✈️
-            </div>
+            <span id="rideStatusBadge" class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full">รอรับงาน</span>
           </div>
-
-          <div class="h-px bg-white/10"></div>
-
-          <!-- Today's Tide Status -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold text-sky-200 flex items-center gap-1.5">🌊 <span data-i18n="tideTitle">Today's Tide Status</span></span>
-              <span class="text-[11px] text-emerald-300 font-medium" data-i18n="tideCurrent">Rising Tide</span>
-            </div>
-            <!-- Simple Visual Tide Bar -->
-            <div class="relative w-full h-2.5 bg-white/15 rounded-full overflow-hidden">
-              <div class="h-full w-[62%] bg-gradient-to-r from-skybrand-400 to-cyan-300 rounded-full"></div>
-            </div>
-            <div class="flex justify-between text-[11px] text-slate-300">
-              <span><strong class="text-white" data-i18n="lowTide">Low:</strong> 06:40 & 19:15</span>
-              <span><strong class="text-white" data-i18n="highTide">High:</strong> 12:55 (2.6m)</span>
+          <div id="ratingBox" class="hidden space-y-2 pt-2 border-t border-slate-100">
+            <p class="font-bold text-sm">ให้คะแนนคนขับหลังจบงาน</p>
+            <div class="flex justify-center gap-2 text-2xl">
+              <button onclick="submitRating(1)">⭐</button>
+              <button onclick="submitRating(2)">⭐</button>
+              <button onclick="submitRating(3)">⭐</button>
+              <button onclick="submitRating(4)">⭐</button>
+              <button onclick="submitRating(5)">⭐</button>
             </div>
           </div>
         </div>
+      </div>
+    </div>
 
-        <!-- Quick Navigation Tabs -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="switchGuideTab('gems')" id="tabBtn-gems" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-skybrand-600 text-white shadow-sm transition" data-i18n="tabGems">
-            Hidden Gems & Food
-          </button>
-          <button onclick="switchGuideTab('prices')" id="tabBtn-prices" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition" data-i18n="tabPrices">
-            Fair Price Checker
-          </button>
-          <button onclick="switchGuideTab('help')" id="tabBtn-help" class="guide-tab shrink-0 px-4 py-2 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 transition" data-i18n="tabHelp">
-            Quick Help
-          </button>
+    <!-- Live Chat + Bot Modal -->
+    <div id="chatModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl flex flex-col h-[75vh]">
+        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-slate-900">SkyHaad Helper (Bot & Admin)</h3>
+            <p class="text-[11px] text-emerald-600 font-semibold">● พร้อมช่วยเหลือตลอด 24 ชม.</p>
+          </div>
+          <button onclick="closeModal('chatModal')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
         </div>
-
-        <!-- TAB 1: HIDDEN GEMS & FOOD -->
-        <div id="tabContent-gems" class="space-y-3 fade-in">
-          <!-- Card 1: Featured Street Food -->
-          <div class="bg-white rounded-2xl p-3.5 border border-orange-200/80 shadow-sm space-y-3">
-            <div class="flex gap-3">
-              <img src="https://placehold.co/160x160/F97316/FFFFFF?text=Seafood" onerror="this.src='https://placehold.co/160x160/F97316/FFFFFF?text=Food'" alt="Local Seafood" class="w-20 h-20 rounded-xl object-cover shrink-0" />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 bg-orange-50 text-sunset border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    ★ <span data-i18n="featured">Featured</span>
-                  </span>
-                  <span class="text-[10px] text-slate-400 font-medium">👁 320 <span data-i18n="views">views</span></span>
-                </div>
-                <h4 class="font-bold text-sm text-navy mt-1 truncate">Rim Had Seafood Kitchen</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2" data-i18n="gem1Desc">Fresh local crab, spicy tom yum & sunset beach seating.</p>
-                <div class="flex items-center justify-between mt-2">
-                  <span class="text-[11px] font-semibold text-emerald-600">฿120–350</span>
-                  <button onclick="openConcierge('Rim Had Seafood Kitchen', 100)" class="text-[11px] font-bold text-skybrand-600 bg-skybrand-50 hover:bg-skybrand-100 px-3 py-1.5 rounded-full transition flex items-center gap-1">
-                    <span data-i18n="needLift">Need a lift here?</span> →
-                  </button>
-                </div>
-              </div>
-            </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50 text-sm">
+          <div class="bg-white border border-slate-100 rounded-2xl rounded-tl-none p-3 max-w-[85%] shadow-sm">
+            สวัสดีครับ! มีอะไรให้ช่วยเกี่ยวกับหาดไม้ขาว กดปุ่มคำถามด้านล่างหรือพิมพ์คุยกับแอดมินได้เลยครับ
           </div>
+        </div>
+        <div class="p-2 flex gap-1.5 overflow-x-auto no-scrollbar border-t border-slate-100 bg-white">
+          <button onclick="quickBot('เครื่องบินลงฝั่งหาดไหม?')" class="whitespace-nowrap text-xs bg-sky-50 text-sky-700 font-semibold px-3 py-1.5 rounded-full border border-sky-100">✈ เครื่องบินลงฝั่งหาดไหม?</button>
+          <button onclick="quickBot('เช็กราคากลางค่ารถ')" class="whitespace-nowrap text-xs bg-sky-50 text-sky-700 font-semibold px-3 py-1.5 rounded-full border border-sky-100">💰 เช็กราคากลาง</button>
+          <button onclick="quickBot('ขอคุยกับแอดมิน')" class="whitespace-nowrap text-xs bg-amber-50 text-amber-700 font-semibold px-3 py-1.5 rounded-full border border-amber-200">🙋 คุยกับแอดมิน</button>
+        </div>
+        <div class="p-3 border-t border-slate-100 flex gap-2 bg-white">
+          <input id="chatInput" type="text" placeholder="พิมพ์ข้อความ..." class="flex-1 border border-slate-200 rounded-full px-4 py-2 text-sm outline-none focus:border-sky-500" />
+          <button onclick="sendChat()" class="px-4 py-2 rounded-full bg-sky-600 text-white font-bold text-sm">ส่ง</button>
+        </div>
+      </div>
+    </div>
 
-          <!-- Card 2: Featured Massage -->
-          <div class="bg-white rounded-2xl p-3.5 border border-orange-200/80 shadow-sm space-y-3">
-            <div class="flex gap-3">
-              <img src="https://placehold.co/160x160/0284C7/FFFFFF?text=Massage" onerror="this.src='https://placehold.co/160x160/0284C7/FFFFFF?text=Spa'" alt="Thai Massage" class="w-20 h-20 rounded-xl object-cover shrink-0" />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1 bg-orange-50 text-sunset border border-orange-200 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                    ★ <span data-i18n="featured">Featured</span>
-                  </span>
-                  <span class="text-[10px] text-slate-400 font-medium">👁 214 <span data-i18n="views">views</span></span>
-                </div>
-                <h4 class="font-bold text-sm text-navy mt-1 truncate">Sabaidee Beach Massage</h4>
-                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-2" data-i18n="gem2Desc">Clean AC rooms, Thai & oil massage right near the boardwalk.</p>
-                <div class="flex items-center justify-between mt-2">
-                  <span class="text-[11px] font-semibold text-emerald-600">฿300 / hr</span>
-                  <button onclick="openConcierge('Sabaidee Beach Massage', 80)" class="text-[11px] font-bold text-skybrand-600 bg-skybrand-50 hover:bg-skybrand-100 px-3 py-1.5 rounded-full transition flex items-center gap-1">
-                    <span data-i18n="needLift">Need a lift here?</span> →
-                  </button>
-                </div>
-              </div>
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg">ติชม / แจ้งปัญหา</h3>
+          <button onclick="closeModal('feedbackModal')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+        </div>
+        <select id="fbType" class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm">
+          <option value="เสนอแนะ">เสนอแนะฟีเจอร์ใหม่</option>
+          <option value="แจ้งปัญหา">แจ้งปัญหาการใช้งาน</option>
+          <option value="อัปเดตราคา">แจ้งข้อมูลร้าน/ราคาเปลี่ยน</option>
+        </select>
+        <textarea id="fbText" rows="3" placeholder="รายละเอียด..." class="w-full border border-slate-200 rounded-xl p-3 text-sm outline-none focus:border-sky-500"></textarea>
+        <button onclick="submitFeedback()" class="w-full py-3 rounded-2xl bg-sky-600 text-white font-bold">ส่งข้อความถึงทีมพัฒนา</button>
+      </div>
+    </div>
+
+    <!-- Support Developer Modal -->
+    <div id="supportModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl p-5 space-y-4 text-center">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-lg">สนับสนุนผู้พัฒนา SkyHaad</h3>
+          <button onclick="closeModal('supportModal')" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+        </div>
+        <p class="text-sm text-slate-600">หากคู่มือนี้ช่วยให้ทริปภูเก็ตของคุณสะดวกขึ้น สามารถร่วมสมทบทุนค่าดูแลเซิร์ฟเวอร์ได้ที่นี่ครับ</p>
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+          <p class="font-bold text-sky-700 text-sm">PromptPay (ไทย / QR)</p>
+          <div class="w-36 h-36 mx-auto bg-white border border-slate-200 rounded-xl flex items-center justify-center text-xs text-slate-400">ใส่รูป QR PromptPay ของคุณ</div>
+          <p class="text-xs text-slate-500">หรือเปลี่ยนลิงก์ PayPal ด้านล่าง</p>
+        </div>
+        <a href="https://paypal.me/" target="_blank" class="block w-full py-3 rounded-2xl bg-blue-600 text-white font-bold text-sm">Support via PayPal</a>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5jRk5lUEjWc1pFI5nDohO5IgKpol7Y58",
+      authDomain: "skyhaad.firebaseapp.com",
+      projectId: "skyhaad",
+      storageBucket: "skyhaad.firebasestorage.app",
+      messagingSenderId: "999036056921",
+      appId: "1:999036056921:web:ab8ddb7261ce341d48c848",
+      measurementId: "G-PR8S8VGRFC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentRideId = null;
+    let currentDriverId = null;
+    const chatSessionId = localStorage.getItem('skyhaad_chat_id') || ('chat_' + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem('skyhaad_chat_id', chatSessionId);
+
+    // Realtime Shops
+    const defaultShops = [
+      { name: "ครัวชาวเล ไม้ขาว", category: "อาหารทะเล", featured: true, views: 342 },
+      { name: "ไม้ขาว มาสสาจ & สปา", category: "นวดผ่อนคลาย", featured: true, views: 215 },
+      { name: "ซักรีดด่วน หน้าซอย 4", category: "บริการ", featured: false, views: 98 }
+    ];
+    onSnapshot(collection(db, "shops"), (snap) => {
+      const items = snap.empty ? defaultShops : snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById('shopsList').innerHTML = items.map(s => `
+        <div class="bg-white rounded-2xl p-4 border ${s.featured ? 'border-amber-200' : 'border-slate-100'} shadow-sm flex items-center justify-between">
+          <div>
+            <div class="flex items-center gap-2">
+              <h4 class="font-bold text-slate-900">${s.name}</h4>
+              ${s.featured ? '<span class="text-[10px] bg-amber-100 text-amber-700 font-bold px-2 py-0.5 rounded-full">แนะนำ</span>' : ''}
             </div>
+            <p class="text-xs text-slate-500 mt-0.5">${s.category || 'ร้านแนะนำ'} • เข้าชม ${s.views || 0} ครั้ง</p>
           </div>
+          <button onclick="openRideModal('${s.name}')" class="text-xs font-bold bg-sky-50 text-sky-700 px-3 py-1.5 rounded-full">ไปที่นี่</button>
+        </div>
+      `).join('');
+    }, () => {});
 
-          <!-- Card 3: Night Market -->
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-            <div class="flex gap-3">
-              <img src="https://placehold.co/160x160/0F172A/FFFFFF?text=Market" onerror="this.src='https://placehold.co/160x160/0F172A/FFFFFF?text=Market'" alt="Night Market" class="w-20 h-20 rounded-xl object-cover shrink-0" />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[10px] font-bold text-skybrand-600 bg-skybrand-50 px-2 py-0.5 rounded-full" data-i18n="nightMarketTag">Tue / Fri / Sun</span>
-                  <span class="text-[10px] text-slate-400">👁 189 <span data-i18n="views">views</span></span>
-                </div>
-                <h4 class="font-bold text-sm text-navy mt-1 truncate">Mai Khao Vi
+    // Realtime Prices
+    const defaultPrices = [
+      { route: "หาดไม้ขาว ↔ สนามบินภูเก็ต", price: "150 - 200 บาท" },
+      { route: "ภายในโซนหาดไม้ขาว / จุดชมเครื่องบิน", price: "100 - 150 บาท" },
+      { route: "ตลาดนัด / 7-Eleven ใกล้เคียง", price: "50 - 80 บาท" }
+    ];
+    onSnapshot(collection(db, "prices"), (snap) => {
+      const items = snap.empty ? defaultPrices : snap.docs.map(d => d.data());
+      document.getElementById('pricesList').innerHTML = items.map(p => `
+        <div class="py-2.5 flex items-center justify-between">
+          <span class="text-slate-700">${p.route}</span>
+          <span class="font-extrabold text-sky-700">${p.price}</span>
+        </div>
+      `).join('');
+    }, () => {});
+
+    // Expose UI functions to window
+    window.setLang = (lang) => {
+      document.getElementById('btnTH').className = lang === 'th' ? 'px-2.5 py-1 rounded-full bg-white text-sky-600 shadow-sm transition' : 'px-2.5 py-1 rounded-full text-slate-500 transition';
+      document.getElementById('btnEN').className = lang === 'en' ? 'px-2.5 py-1 rounded-full bg-white text-sky-600 shadow-sm transition' : 'px-2.5 py-1 rounded-full text-slate-500 transition';
+      document.getElementById('appTagline').textContent = lang === 'th' ? 'คู่มือชายหาด น้ำขึ้น-ลง และพิกัดคนพื้นที่' : 'Beach Guide, Tides & Local Spots';
+      document.getElementById('homeTitle').textContent = lang === 'th' ? 'เลือกหาดที่ต้องการเที่ยว' : 'Choose Your Beach';
+      document.getElementById('homeSubtitle').textContent = lang === 'th' ? 'น้ำขึ้น-น้ำลง ราคากลาง และร้านเด็ดคนพื้นที่' : 'Tides, fair prices & local picks';
+      document.querySelectorAll('[data-th]').forEach(el => {
+        el.textContent = lang === 'th' ? el.getAttribute('data-th') : el.getAttribute('data-en');
+      });
+    };
+    window.openBeach = () => {
+      document.getElementById('homeView').classList.add('hidden');
+      document.getElementById('beachView').classList.remove('hidden');
+      window.scrollTo(0, 0);
+    };
+    window.goHome = () => {
+      document.getElementById('beachView').classList.add('hidden');
+      document.getElementById('homeView').classList.remove('hidden');
+    };
+    window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+    window.openRideModal = (dropoff) => {
+      document.getElementById('rideDropoff').value = dropoff || '';
+      document.getElementById('rideFormStep').classList.remove('hidden');
+      document.getElementById('rideStatusStep').classList.add('hidden');
+      document.getElementById('ratingBox').classList.add('hidden');
+      window.openModal('rideModal');
+    };
+
+    window.requestRide = async () => {
+      const pickup = document.getElementById('ridePickup').value.trim() || 'จุดจอดหาดไม้ขาว';
+      const dropoff = document.getElementById('rideDropoff').value.trim() || 'สนามบินภูเก็ต';
+      const payment = document.getElementById('ridePayment').value;
+      const docRef = await addDoc(collection(db, "rides"), {
+        pickup, dropoff, payment, fare: 150, status: 'pending', createdAt: serverTimestamp()
+      });
+      currentRideId = docRef.id;
+      document.getElementById('rideFormStep').classList.add('hidden');
+      document.getElementById('rideStatusStep').classList.remove('hidden');
+
+      onSnapshot(doc(db, "rides", currentRideId), (snap) => {
+        const data = snap.data();
+        if (!data) return;
+        const badge = document.getElementById('rideStatusBadge');
+        if (data.status === 'pending') {
+          badge.textContent = 'รอคนขับรับงาน';
+        } else if (data.status === 'accepted' || data.status === 'arrived') {
+          currentDriverId = data.driverId || null;
+          document.getElementById('assignedDriverName').textContent = data.driverName || 'พี่สมชาย (สามล้อไม้ขาว)';
+          document.getElementById('assignedDriverRating').textContent = `★ ${data.driverRating || '4.9'}`;
+          badge.textContent = data.status === 'arrived' ? 'ถึงจุดรับแล้ว' : 'กำลังมารับคุณ';
+          badge.className = 'text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full';
+        } else if (data.status === 'completed') {
+          badge.textContent = 'จบงานแล้ว';
+          document.getElementById('ratingBox').classList.remove('hidden');
+        }
+      });
+    };
+
+    window.submitRating = async (stars) => {
+      if (currentRideId) {
+        await updateDoc(doc(db, "rides", currentRideId), { rating: stars });
+      }
+      alert(`ขอบคุณที่ให้คะแนน ${stars} ดาวครับ!`);
+      window.closeModal('rideModal');
+    };
+
+    // Live Chat Realtime
+    const qChat = query(collection(db, "chats", chatSessionId, "messages"), orderBy("createdAt"));
+    onSnapshot(qChat, (snap) => {
+      if (snap.empty) return;
+      const box = document.getElementById('chatMessages');
+      box.innerHTML = snap.docs.map(d => {
+        const m = d.data();
+        const isUser = m.sender === 'user';
+        return `<div class="${isUser ? 'ml-auto bg-sky-600 text-white rounded-tr-none' : 'bg-white border border-slate-100 text-slate-800 rounded-tl-none'} rounded-2xl p-3 max-w-[85%] shadow-sm">${m.text}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }, () => {});
+
+    window.sendChat = async () => {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      await addDoc(collection(db, "chats", chatSessionId, "messages"), { sender: 'user', text, createdAt: serverTimestamp() });
+      await addDoc(collection(db, "chats_index"), { sessionId: chatSessionId, lastMessage: text, updatedAt: serverTimestamp() }).catch(()=>{});
+    };
+
+    window.quickBot = async (text) => {
+      await addDoc(collection(db, "chats", chatSessionId, "messages"), { sender: 'user', text, createdAt: serverTimestamp() });
+      let reply = 'แอดมินได้รับข้อความแล้ว จะรีบตอบกลับนะครับ';
+      if (text.includes('เครื่องบิน')) reply = 'วันนี้ลมตะวันตก เครื่องบินลงฝั่งหาดไม้ขาว (Runway 09) แนะนำมาถ่ายรูปช่วงบ่ายครับ ✈';
+      if (text.includes('ราคากลาง')) reply = 'ราคากลางโซนไม้ขาว 100-150 บ. และไปสนามบิน 150-200 บ. ครับ';
+      await addDoc(collection(db, "chats", chatSessionId, "messages"), { sender: 'bot', text: reply, createdAt: serverTimestamp() });
+    };
+
+    window.submitFeedback = async () => {
+      const type = document.getElementById('fbType').value;
+      const text = document.getElementById('fbText').value.trim();
+      if (!text) return alert('กรุณากรอกรายละเอียดครับ');
+      await addDoc(collection(db, "feedbacks"), { type, text, status: 'new', createdAt: serverTimestamp() });
+      document.getElementById('fbText').value = '';
+      alert('ส่งข้อความเรียบร้อย ขอบคุณมากครับ!');
+      window.closeModal('feedbackModal');
+    };
+  </script>
+</body>
+</html>
